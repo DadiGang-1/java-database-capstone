@@ -1,7 +1,41 @@
 package com.project.back_end.repo;
 
-public interface AppointmentRepository  {
+import java.time.LocalDateTime;
 
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.project.back_end.models.Appointment;
+import java.util.List;
+
+
+@Repository 
+public interface AppointmentRepository extends JpaRepository<Appointment, Long>  {
+   @Query()x
+   public List<Appointment> findByDoctorIdAndAppointmentTimeBetween(Long doctorId, LocalDateTime start, LocalDateTime end);
+
+   @Query()
+   public List<Appointment> findByDoctorIdAndPatient_NameContainingIgnoreCaseAndAppointmentTimeBetween(Long doctorId, String patientName, LocalDateTime start, LocalDateTime end);
+
+   @Modifying 
+   @Transactional 
+   @Query()
+   public void deleteAllByDoctorId(Long doctorId);
+
+   @Query()
+   public List<Appointment> findByPatientId(Long patientId);
+
+   @Query()
+   public List<Appointment> findByPatient_IdAndStatusOrderByAppointmentTimeAsc(Long patientId, int status);
+
+   @Query()
+   public List<Appointment> filterByDoctorNameAndPatientId(String doctorName, Long patientId);
+
+   @Query()
+   public List<Appointment> filterByDoctorNameAndPatientIdAndStatus(String doctorName, Long patientId, int status);
    // 1. Extend JpaRepository:
 //    - The repository extends JpaRepository<Appointment, Long>, which gives it basic CRUD functionality.
 //    - The methods such as save, delete, update, and find are inherited without the need for explicit implementation.

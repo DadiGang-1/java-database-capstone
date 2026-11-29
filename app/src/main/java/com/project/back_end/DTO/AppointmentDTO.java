@@ -1,6 +1,81 @@
 package com.project.back_end.DTO;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+
 public class AppointmentDTO {
+
+    private Long id;
+    private Long doctorId;
+    private String doctorName;
+    private Long patientId;
+    private String patientName;
+    private String patientEmail;
+    private String patientPhone;
+    private String patientAddress;
+    private LocalDateTime appointmentTime;
+    private int status;
+    private LocalDate appointmentDate;
+    private LocalTime appointmentTimeOnly;
+    private LocalDateTime endTime;
+    
+    public AppointmentDTO(Long id, Long doctorId, String doctorName, Long patientId, String patientName, String patientEmail, String patientPhone, String patientAddress, LocalDateTime appointmentTime, int status, LocalDate appointmentDate, LocalTime appointmentTimeOnly, LocalDateTime endTime) {
+        this.id = id;
+        this.doctorId = doctorId;
+        this.doctorName = doctorName;
+        this.patientId = patientId;
+        this.patientName = patientName;
+        this.patientEmail = patientEmail;
+        this.patientPhone = patientPhone;
+        this.patientAddress = patientAddress;
+        this.appointmentTime = appointmentTime;
+        this.status = status;
+        this.appointmentDate = appointmentTime.toLocalDate();
+        this.appointmentTimeOnly = appointmentTime.toLocalTime();
+        this.endTime = appointmentTime.plusHours(1);
+    }
+
+    public LocalDate getAppointmentDate() {
+        return appointmentDate;
+    }
+    public LocalDateTime getAppointmentTime() {
+        return appointmentTime;
+    }
+    public LocalTime getAppointmentTimeOnly() {
+        return appointmentTimeOnly;
+    }
+    public Long getDoctorId() {
+        return doctorId;
+    }
+    public String getDoctorName() {
+        return doctorName;
+    }
+    public LocalDateTime getEndTime() {
+        return endTime;
+    }
+    public Long getId() {
+        return id;
+    }
+    public String getPatientAddress() {
+        return patientAddress;
+    }
+    public String getPatientEmail() {
+        return patientEmail;
+    }
+    public Long getPatientId() {
+        return patientId;
+    }
+    public String getPatientName() {
+        return patientName;
+    }
+    public String getPatientPhone() {
+        return patientPhone;
+    }
+    public int getStatus() {
+        return status;
+    }
+    
 // 1. 'id' field:
 //    - Type: private Long
 //    - Description:
