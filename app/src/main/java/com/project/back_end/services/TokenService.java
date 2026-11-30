@@ -1,6 +1,87 @@
 package com.project.back_end.services;
 
+import java.nio.charset.StandardCharsets;
+
+import javax.crypto.SecretKey;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import com.project.back_end.repo.AdminRepository;
+import com.project.back_end.repo.DoctorRepository;
+import com.project.back_end.repo.PatientRepository;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+
+@Component
 public class TokenService {
+
+    private final AdminRepository adminRepository;
+    private final DoctorRepository doctorRepository;
+    private final PatientRepository patientRepository;
+    private final String jwtSecret;
+
+    public TokenService(
+            AdminRepository adminRepository,
+            DoctorRepository doctorRepository,
+            PatientRepository patientRepository,
+            @Value("${jwt.secret}") String jwtSecret) {
+        this.adminRepository = adminRepository;
+        this.doctorRepository = doctorRepository;
+        this.patientRepository = patientRepository;
+        this.jwtSecret = jwtSecret;
+    }
+
+    public String extractEmail(String token) {
+        String jwt = normalizeToken(token);
+        return Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(jwt)
+                .getPayload()
+                .getSubject();
+    }
+
+    public boolean validateToken(String token, String role) {
+        if (role == null) {
+            return false;
+        }
+
+        final String email;
+        try {
+            email = extractEmail(token);
+        } catch (JwtException | IllegalArgumentException exception) {
+            return false;
+        }
+
+        if (email == null || email.isBlank()) {
+            return false;
+        }
+
+        return switch (role) {
+            case "admin" -> adminRepository.findByUsername(email) != null;
+            case "doctor" -> doctorRepository.findByEmail(email) != null;
+            case "patient" -> patientRepository.findByEmail(email) != null;
+            default -> false;
+        };
+    }
+
+    private SecretKey getSigningKey() {
+        return Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private String normalizeToken(String token) {
+        if (token == null || token.isBlank()) {
+            throw new IllegalArgumentException("Token must not be blank");
+        }
+
+        String trimmedToken = token.trim();
+        if (trimmedToken.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            return trimmedToken.substring(7).trim();
+        }
+        return trimmedToken;
+    }
 // 1. **@Component Annotation**
 // The @Component annotation marks this class as a Spring component, meaning Spring will manage it as a bean within its application context.
 // This allows the class to be injected into other Spring-managed components (like services or controllers) where it's needed.

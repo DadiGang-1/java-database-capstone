@@ -76,6 +76,9 @@ public class Appointment {
   public Long getId() {
       return id;
   }
+  public LocalDateTime getAppointmentTime() {
+      return appointmentTime;
+  }
   public Doctor getDoctor() {
       return doctor;
   }
@@ -88,6 +91,9 @@ public class Appointment {
 
   public void setId(Long id) {
       this.id = id;
+  }
+  public void setAppointmentTime(LocalDateTime appointmentTime) {
+      this.appointmentTime = appointmentTime;
   }
   public void setDoctor(Doctor doctor) {
       this.doctor = doctor;
