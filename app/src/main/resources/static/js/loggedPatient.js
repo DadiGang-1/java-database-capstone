@@ -22,6 +22,8 @@ function loadDoctorCards() {
     })
     .catch(error => {
       console.error("Failed to load doctors:", error);
+      const contentDiv = document.getElementById("content");
+      if (contentDiv) contentDiv.textContent = `Could not load doctors: ${error.message}`;
     });
 }
 
@@ -124,7 +126,7 @@ function filterDoctorsOnChange() {
     })
     .catch(error => {
       console.error("Failed to filter doctors:", error);
-      alert("❌ An error occurred while filtering doctors.");
+      alert(`Could not filter doctors: ${error.message}`);
     });
 }
 

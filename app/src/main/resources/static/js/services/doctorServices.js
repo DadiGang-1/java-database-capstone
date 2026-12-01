@@ -2,25 +2,20 @@ import { API_BASE_URL } from "../config/config.js";
 
 const DOCTOR_API = API_BASE_URL + '/doctor';
 
-export async function getDoctors() {
-  try {
-    const response = await fetch(`${DOCTOR_API}`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json"
-      }
-    });
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch doctors");
-    }
-
-    const data = await response.json();
-    return Array.isArray(data) ? data : (Array.isArray(data.doctors) ? data.doctors : []);
-  } catch (error) {
-    console.error("Error while fetching doctors:", error);
-    return [];
+async function readDoctorList(response, operation) {
+  if (!response.ok) {
+    throw new Error(`${operation} failed with HTTP ${response.status}`);
   }
+
+  const data = await response.json();
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.doctors)) return data.doctors;
+  throw new Error(`${operation} returned an unexpected response`);
+}
+
+export async function getDoctors() {
+  const response = await fetch(DOCTOR_API, { method: "GET" });
+  return readDoctorList(response, "Loading doctors");
 }
 
 export async function deleteDoctor(doctorId, token) {
@@ -70,28 +65,11 @@ export async function saveDoctor(doctor, token) {
 }
 
 export async function filterDoctors(name, time, specialty) {
-  try {
-    const response = await fetch(`${DOCTOR_API}/filter/${name}/${time}/${specialty}`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json"
-      }
-    });
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch doctors");
-    }
-
-    const data = await response.json();
-    return Array.isArray(data)
-      ? data
-      : (Array.isArray(data.doctors) ? data.doctors : []);
-
-  } catch (error) {
-    console.error("Error while filtering doctors:", error);
-    alert("Failed to fetch doctors");
-    return [];
-  }
+  const filters = [name, time, specialty]
+    .map((value) => value == null || String(value).trim() === "" ? "null" : String(value).trim())
+    .map(encodeURIComponent);
+  const response = await fetch(`${DOCTOR_API}/filter/${filters.join("/")}`, { method: "GET" });
+  return readDoctorList(response, "Filtering doctors");
 }
 /*
 

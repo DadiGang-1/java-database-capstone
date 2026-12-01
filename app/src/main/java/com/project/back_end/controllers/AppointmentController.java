@@ -40,7 +40,11 @@ public class AppointmentController {
             return tokenValidationError(tokenValidation);
         }
 
-        return ResponseEntity.ok(appointmentService.getAppointment(patientName, date, token));
+        Map<String, Object> result = appointmentService.getAppointment(patientName, date, token);
+        if (result.containsKey("error")) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(result);
+        }
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/{token}")

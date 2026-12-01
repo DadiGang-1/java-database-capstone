@@ -7,7 +7,7 @@ const APPOINTMENT_API = `${API_BASE_URL}/appointments`;
 export async function getAllAppointments(date, patientName, token) {
   const response = await fetch(`${APPOINTMENT_API}/${date}/${patientName}/${token}`);
   if (!response.ok) {
-    throw new Error("Failed to fetch appointments");
+    throw new Error(`Failed to fetch appointments: HTTP ${response.status}`);
   }
 
   return await response.json();

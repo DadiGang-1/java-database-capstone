@@ -158,11 +158,16 @@ public class AppointmentService {
 
             LocalDateTime start = date.atStartOfDay();
             LocalDateTime end = date.plusDays(1).atStartOfDay().minusNanos(1);
-            List<Appointment> appointments = patientName == null || patientName.isBlank()
+            String normalizedPatientName = patientName == null
+                    || patientName.isBlank()
+                    || "null".equalsIgnoreCase(patientName.trim())
+                    ? null
+                    : patientName.trim();
+            List<Appointment> appointments = normalizedPatientName == null
                     ? appointmentRepository.findByDoctorIdAndAppointmentTimeBetween(
                             doctor.getId(), start, end)
                     : appointmentRepository.findByDoctorIdAndPatient_NameContainingIgnoreCaseAndAppointmentTimeBetween(
-                            doctor.getId(), patientName.trim(), start, end);
+                            doctor.getId(), normalizedPatientName, start, end);
 
             List<AppointmentDTO> results = appointments.stream().map(appointment -> {
                 LocalDateTime time = appointment.getAppointmentTime();

@@ -13,19 +13,21 @@ async function loadDoctorCards() {
 		const doctors = await getDoctors();
 		renderDoctorCards(doctors);
   } catch (error) {
-	  console.error("Error loading doctors:", error);  
+	  console.error("Error loading doctors:", error);
+	  contentDiv.textContent = `Could not load doctors: ${error.message}`;
 	}
 }
 
 async function filterDoctorsOnChange() {
-	const name = document.getElementById("searchBar")?.value ??"";
-	const time = document.getElementById("filterTime")?.value ??"";
-	const specialty = document.getElementById("filterSpecialty")?.value ??"";
+	const name = document.getElementById("searchBar")?.value.trim() || null;
+	const time = document.getElementById("filterTime")?.value || null;
+	const specialty = document.getElementById("filterSpecialty")?.value || null;
 	try {
 		const doctors = await filterDoctors(name, time, specialty);
 		renderDoctorCards(doctors);
   } catch (error) {
-	  console.error("Error filtering doctors:", error);  
+	  console.error("Error filtering doctors:", error);
+	  contentDiv.textContent = `Could not filter doctors: ${error.message}`;
 	}
 }
 

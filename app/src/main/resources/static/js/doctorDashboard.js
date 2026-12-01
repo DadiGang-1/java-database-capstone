@@ -76,7 +76,7 @@ async function loadAppointments(tableBody) {
     });
   } catch (error) {
     console.error("Error loading appointments:", error);
-    showMessage(tableBody, "Error loading appointments. Try again later.");
+    showMessage(tableBody, `Error loading appointments: ${error.message}`);
   }
 }
 

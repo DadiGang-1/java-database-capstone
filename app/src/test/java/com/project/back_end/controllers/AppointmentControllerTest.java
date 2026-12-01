@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -104,6 +105,21 @@ class AppointmentControllerTest {
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
         assertEquals("Invalid or expired token", response.getBody().get("error"));
+    }
+
+    @Test
+    void getAppointmentsDoesNotReturnServiceErrorsAsSuccessfulResponses() {
+        LocalDate date = LocalDate.now();
+        when(service.validateToken("doctor-token", "doctor"))
+                .thenReturn(ResponseEntity.ok(Map.of("message", "Token is valid")));
+        when(appointmentService.getAppointment("null", date, "doctor-token"))
+                .thenReturn(Map.of("error", "Could not retrieve appointments"));
+
+        ResponseEntity<Map<String, Object>> response =
+                controller.getAppointments(date, "null", "doctor-token");
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("Could not retrieve appointments", response.getBody().get("error"));
     }
 
     @Test
