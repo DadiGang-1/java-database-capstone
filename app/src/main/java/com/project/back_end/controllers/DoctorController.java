@@ -157,7 +157,15 @@ public class DoctorController {
             @PathVariable("name") String name,
             @PathVariable("time") String time,
             @PathVariable("speciality") String speciality) {
-        return ResponseEntity.ok(service.filterDoctor(name, speciality, time));
+        try {
+            Map<String, Object> result = service.filterDoctor(name, speciality, time);
+            if (result.containsKey("error")) {
+                return ResponseEntity.badRequest().body(result);
+            }
+            return ResponseEntity.ok(result);
+        } catch (IllegalArgumentException exception) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Invalid time filter"));
+        }
     }
 
     private ResponseEntity<Map<String, Object>> tokenValidationError(

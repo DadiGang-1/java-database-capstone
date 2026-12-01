@@ -43,6 +43,18 @@ class DoctorServiceTest {
     }
 
     @Test
+    void filterDoctorsByTimeMatchesExactAvailabilityRange() {
+        Doctor matchingDoctor = doctorWithAvailability("09:00-10:00");
+        Doctor differentDoctor = doctorWithAvailability("10:00-11:00");
+
+        DoctorRepository doctorRepository = mock(DoctorRepository.class);
+        when(doctorRepository.findAll()).thenReturn(List.of(matchingDoctor, differentDoctor));
+        DoctorService service = serviceWith(doctorRepository);
+
+        assertEquals(List.of(matchingDoctor), service.filterDoctorsByTime("09:00-10:00").get("found"));
+    }
+
+    @Test
     void filterDoctorsByNameSpecialtyAndTimeUsesRepositorySearchAndReturnsEmptyList() {
         DoctorRepository doctorRepository = mock(DoctorRepository.class);
         when(doctorRepository.findByNameContainingIgnoreCaseAndSpecialtyIgnoreCase("lee", "cardiology"))

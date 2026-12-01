@@ -59,19 +59,19 @@ export async function saveDoctor(doctor, token) {
 
     const result = await response.json();
     if (!response.ok) {
-      throw new Error(result.message);
+      throw new Error(result.error || result.message || "Failed to save doctor");
     }
     return { success: response.ok, message: result.message }
 
   } catch (error) {
     console.error("Error while saving doctor:", error);
-    return { success: false, message: "Failed to save doctor" };
+    return { success: false, message: error.message || "Failed to save doctor" };
   }
 }
 
 export async function filterDoctors(name, time, specialty) {
   try {
-    const response = await fetch(`${DOCTOR_API}/${name}/${time}/${specialty}`, {
+    const response = await fetch(`${DOCTOR_API}/filter/${name}/${time}/${specialty}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json"
@@ -90,7 +90,7 @@ export async function filterDoctors(name, time, specialty) {
   } catch (error) {
     console.error("Error while filtering doctors:", error);
     alert("Failed to fetch doctors");
-    return { doctors: [] };
+    return [];
   }
 }
 /*

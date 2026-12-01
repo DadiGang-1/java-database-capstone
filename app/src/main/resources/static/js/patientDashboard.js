@@ -61,7 +61,9 @@ function filterDoctorsOnChange() {
 
   filterDoctors(name, time, specialty)
     .then(response => {
-      const doctors = response.doctors;
+      const doctors = Array.isArray(response)
+        ? response
+        : (Array.isArray(response?.doctors) ? response.doctors : []);
       const contentDiv = document.getElementById("content");
       contentDiv.innerHTML = "";
 
@@ -109,10 +111,7 @@ window.loginPatient = async function () {
     const email = document.getElementById("email").value;
     const password = document.getElementById("password").value;
 
-    const data = {
-      email,
-      password
-    }
+    const data = { identifier: email, password };
     console.log("loginPatient :: ", data)
     const response = await patientLogin(data);
     console.log("Status Code:", response.status);

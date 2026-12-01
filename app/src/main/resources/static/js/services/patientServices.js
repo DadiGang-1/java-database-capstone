@@ -17,7 +17,7 @@ export async function patientSignup(data) {
     );
     const result = await response.json();
     if (!response.ok) {
-      throw new Error(result.message);
+      throw new Error(result.error || result.message || "Signup failed");
     }
     return { success: response.ok, message: result.message }
   }

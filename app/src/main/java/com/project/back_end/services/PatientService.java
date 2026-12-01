@@ -96,6 +96,27 @@ public class PatientService {
         }
     }
 
+    @Transactional(readOnly = true)
+    public ResponseEntity<Map<String, Object>> getPatientAppointmentsForDoctor(Long patientId, String token) {
+        if (patientId == null) {
+            return error(HttpStatus.BAD_REQUEST, "Patient ID is required");
+        }
+
+        try {
+            if (!tokenService.validateToken(token, "doctor")) {
+                return error(HttpStatus.UNAUTHORIZED, "Invalid or expired doctor token");
+            }
+
+            String doctorEmail = tokenService.extractIdentifier(token);
+            List<AppointmentDTO> appointments = toAppointmentDTOs(
+                    appointmentRepository.findByPatientIdAndDoctorEmail(patientId, doctorEmail));
+            return ResponseEntity.ok(Map.of("appointments", appointments));
+        } catch (DataAccessException exception) {
+            logger.error("Could not retrieve appointments for patient {} and doctor", patientId, exception);
+            return error(HttpStatus.INTERNAL_SERVER_ERROR, "Could not retrieve patient appointments");
+        }
+    }
+
 // 5. **filterByCondition Method**:
 //    - Filters appointments for a patient based on the condition (e.g., "past" or "future").
 //    - Retrieves appointments with a specific status (0 for future, 1 for past) for the patient.

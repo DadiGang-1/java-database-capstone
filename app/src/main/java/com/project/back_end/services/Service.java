@@ -104,8 +104,9 @@ public class Service {
 
         if (availableTime != null
                 && !availableTime.equalsIgnoreCase("AM")
-                && !availableTime.equalsIgnoreCase("PM")) {
-            return Map.of("error", "Time must be AM or PM");
+                && !availableTime.equalsIgnoreCase("PM")
+                && !availableTime.matches("\\d{2}:\\d{2}-\\d{2}:\\d{2}")) {
+            return Map.of("error", "Time must be AM, PM, or HH:mm-HH:mm");
         }
 
         Map<String, Object> result;

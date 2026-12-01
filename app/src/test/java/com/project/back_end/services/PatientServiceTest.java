@@ -100,6 +100,34 @@ class PatientServiceTest {
     }
 
     @Test
+    void getPatientAppointmentsForDoctorOnlyReturnsAppointmentsAssignedToTokenDoctor() {
+        Doctor doctor = new Doctor();
+        doctor.setId(20L);
+        doctor.setName("Dr Example");
+        doctor.setEmail("doctor@example.com");
+        Patient patient = new Patient();
+        patient.setId(10L);
+        patient.setName("Pat Example");
+        patient.setEmail("patient@example.com");
+        patient.setPhone("1234567890");
+        patient.setAddress("1 Example Street");
+        Appointment appointment = new Appointment(
+                doctor, patient, LocalDateTime.of(2026, 12, 1, 10, 0), 0);
+
+        when(tokenService.validateToken("doctor-token", "doctor")).thenReturn(true);
+        when(tokenService.extractIdentifier("doctor-token")).thenReturn("doctor@example.com");
+        when(appointmentRepository.findByPatientIdAndDoctorEmail(10L, "doctor@example.com"))
+                .thenReturn(List.of(appointment));
+
+        ResponseEntity<Map<String, Object>> response =
+                patientService.getPatientAppointmentsForDoctor(10L, "doctor-token");
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(1, ((List<?>) response.getBody().get("appointments")).size());
+        verify(appointmentRepository).findByPatientIdAndDoctorEmail(10L, "doctor@example.com");
+    }
+
+    @Test
     void filterByConditionMapsPastToStatusOne() {
         when(appointmentRepository.findByPatient_IdAndStatusOrderByAppointmentTimeAsc(10L, 1))
                 .thenReturn(List.of());

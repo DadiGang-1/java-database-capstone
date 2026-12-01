@@ -1,3 +1,5 @@
+import { deleteDoctor } from "../services/doctorServices.js";
+
 export function createDoctorCard(doctor) {
   const card = document.createElement("div");
   card.classList.add("doctor-card");
@@ -11,13 +13,14 @@ export function createDoctorCard(doctor) {
   name.textContent = doctor.name;
   
   const specialization = document.createElement("p");
-  specialization.textContent = doctor.specialization;
+  specialization.textContent = doctor.specialty || "Specialty unavailable";
   
   const email = document.createElement("p");
   email.textContent = doctor.email;
   
   const availability = document.createElement("p");
-  availability.textContent = doctor.availability.join(", ");
+  const availableTimes = Array.isArray(doctor.availableTimes) ? doctor.availableTimes : [];
+  availability.textContent = availableTimes.join(", ");
   
   infoDiv.appendChild(name);
   infoDiv.appendChild(specialization);
@@ -33,27 +36,53 @@ export function createDoctorCard(doctor) {
     removeBtn.textContent = "Delete";
   
     removeBtn.addEventListener("click", async () => {
-      // 1. Confirm deletion
-      // 2. Get token from localStorage
-      // 3. Call API to delete
-      // 4. On success: remove the card from the DOM
+      if (!window.confirm(`Delete Dr. ${doctor.name}?`)) return;
+
+      const token = localStorage.getItem("token");
+      if (!token) {
+        alert("Authentication token missing. Please log in again.");
+        return;
+      }
+
+      const result = await deleteDoctor(doctor.id, token);
+      alert(result.message);
+      if (result.success) card.remove();
     });
-  
+    actionsDiv.appendChild(removeBtn);
   } else if (role === "patient") {
     const bookNow = document.createElement("button");
     bookNow.textContent = "Book Now";
     bookNow.addEventListener("click", () => {
       alert("Patient needs to login first.");
     });
-  
+    actionsDiv.appendChild(bookNow);
   } else if (role === "loggedPatient") {
     const bookNow = document.createElement("button");
     bookNow.textContent = "Book Now";
     bookNow.addEventListener("click", async (e) => {
       const token = localStorage.getItem("token");
-      const patientData = await getPatientData(token);
-      showBookingOverlay(e, doctor, patientData);
+      if (!token) {
+        alert("Authentication token missing. Please log in again.");
+        return;
+      }
+
+      try {
+        const [{ getPatientData }, { showBookingOverlay }] = await Promise.all([
+          import("../services/patientServices.js"),
+          import("../loggedPatient.js")
+        ]);
+        const patientData = await getPatientData(token);
+        if (!patientData) {
+          alert("Could not retrieve patient details. Please log in again.");
+          return;
+        }
+        showBookingOverlay(e, doctor, patientData);
+      } catch (error) {
+        console.error("Could not open appointment booking", error);
+        alert("Could not start appointment booking.");
+      }
     });
+    actionsDiv.appendChild(bookNow);
   }
   
   card.appendChild(infoDiv);

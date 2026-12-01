@@ -1,6 +1,6 @@
-import { createDoctorCard } from "./components/doctorCard";
-import { openModal } from "./components/modals";
-import { filterDoctors, getDoctors, saveDoctor } from "./services/doctorServices";
+import { createDoctorCard } from "./components/doctorCard.js";
+import { openModal } from "./components/modals.js";
+import { filterDoctors, getDoctors, saveDoctor } from "./services/doctorServices.js";
 
 const contentDiv = document.getElementById("content");
 
@@ -32,21 +32,22 @@ async function filterDoctorsOnChange() {
 function renderDoctorCards(doctors) {
   if (!contentDiv) return;
 
-  if (doctors.length === 0) {    
-		contentDiv.innerHTML = "<p>No doctors found.</p>";
-		return;  
-	}
-  
-  contentDiv.innerHTML = doctors.map((doctor) => createDoctorCard(doctor)).join("");
+  contentDiv.innerHTML = "";
+  if (doctors.length === 0) {
+    contentDiv.innerHTML = "<p>No doctors found.</p>";
+    return;
+  }
+
+  doctors.forEach((doctor) => contentDiv.appendChild(createDoctorCard(doctor)));
 }
 
-async function adminAddDoctor() {
+window.adminAddDoctor = async function () {
 
   const token = localStorage.getItem('token');
   if (!token) {
     alert('Authentication token missing. Please log in again.');
     return;
-  }
+  };
 
   const name = document.getElementById('doctorName').value.trim();
   const specialty = document.getElementById('specialization').value;
@@ -75,6 +76,8 @@ async function adminAddDoctor() {
     }
 
     alert(result.message || "Doctor added successfully!");
+    document.getElementById("modal").style.display = "none";
+    await loadDoctorCards();
     return result;
   } catch (error) {
     console.error("Error adding doctor:", error);

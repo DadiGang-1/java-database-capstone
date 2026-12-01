@@ -1,26 +1,13 @@
-import { openModal } from "../components/modals"
-import { API_BASE_URL } from "../config/config"
+import { openModal } from "../components/modals.js";
+import { API_BASE_URL } from "../config/config.js";
 
-const ADMIN_API = API_BASE_URL + "/admin"
-const DOCTOR_API = API_BASE_URL + "/doctor/login"
+const ADMIN_API = `${API_BASE_URL}/admin`;
+const DOCTOR_API = `${API_BASE_URL}/doctor/login`;
 
-window.onload = function () {
-  const adminBtn = document.getElementById('adminLogin');
-  if (adminBtn) {
-    adminBtn.addEventListener('click', () => {
-      openModal('adminLogin');
-    });
-  }     
-}   
-
-window.onload = function () {
-  const doctorBtn = document.getElementById('doctorLogin');
-  if (doctorBtn) {
-    doctorBtn.addEventListener('click', () => {
-      openModal('doctorLogin');
-    });
-  }     
-}   
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("adminBtn")?.addEventListener("click", () => openModal("adminLogin"));
+  document.getElementById("doctorBtn")?.addEventListener("click", () => openModal("doctorLogin"));
+});
 
 
 window.adminLoginHandler = async function () {
@@ -38,14 +25,14 @@ window.adminLoginHandler = async function () {
       body: JSON.stringify(admin),
     });
 
+    const data = await response.json();
     if (!response.ok) {
-      alert("Invalid credentials!");
+      alert(data.error || data.message || "Invalid credentials!");
       return;
     }
 
-    const data = await response.json();
     localStorage.setItem("token", data.token);
-    selectRole("admin");
+    window.selectRole("admin");
 
   } catch (error) {
     alert("Une erreur est survenue. Veuillez réessayer.");
@@ -56,7 +43,7 @@ window.doctorLoginHandler = async function () {
   const email = document.getElementById("email").value;
   const password = document.getElementById("password").value;
 
-  const doctor = { email, password };
+  const doctor = { identifier: email, password };
 
   try {
     const response = await fetch(DOCTOR_API, {
@@ -67,14 +54,14 @@ window.doctorLoginHandler = async function () {
       body: JSON.stringify(doctor),
     });
   
+    const data = await response.json();
     if (!response.ok) {
-      alert("Invalid credentials!");
+      alert(data.error || data.message || "Invalid credentials!");
       return;
     }
 
-    const data = await response.json();
     localStorage.setItem("token", data.token);
-    selectRole("doctor");
+    window.selectRole("doctor");
 
   } catch (error) {
     alert("Une erreur est survenue. Veuillez réessayer.");

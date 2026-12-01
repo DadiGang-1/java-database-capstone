@@ -12,11 +12,17 @@ export async function savePrescription(prescription, token) {
       body: JSON.stringify(prescription)
     });
     const result = await response.json();
-    return { success: response.ok, message: result.message }
+    if (!response.ok) {
+      return {
+        success: false,
+        message: result.error || result.message || "Failed to save prescription"
+      };
+    }
+    return { success: true, message: result.message || "Prescription saved" };
   }
   catch (error) {
     console.error("Error :: savePrescription :: ", error)
-    return { success: false, message: result.message }
+    return { success: false, message: error.message || "Failed to save prescription" }
   }
 }
 
@@ -32,7 +38,7 @@ export async function getPrescription(appointmentId, token) {
     if (!response.ok) {
       const errorData = await response.json();
       console.error("Failed to fetch prescription:", errorData);
-      throw new Error(errorData.message || "Unable to fetch prescription");
+      throw new Error(errorData.error || errorData.message || "Unable to fetch prescription");
     }
 
     const result = await response.json();

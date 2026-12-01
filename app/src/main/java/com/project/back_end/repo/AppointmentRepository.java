@@ -43,6 +43,14 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
    List<Appointment> findByPatientId(Long patientId);
 
+   @Query("SELECT a FROM Appointment a "
+           + "JOIN FETCH a.doctor "
+           + "JOIN FETCH a.patient "
+           + "WHERE a.patient.id = :patientId AND LOWER(a.doctor.email) = LOWER(:doctorEmail)")
+   List<Appointment> findByPatientIdAndDoctorEmail(
+           @Param("patientId") Long patientId,
+           @Param("doctorEmail") String doctorEmail);
+
    List<Appointment> findByPatient_IdAndStatusOrderByAppointmentTimeAsc(Long patientId, int status);
 
    @Query("SELECT a FROM Appointment a "

@@ -238,23 +238,38 @@ public class DoctorService {
         return Map.of("found", filterDoctorByTime(doctors, amOrPm));
     }
 
-    private List<Doctor> filterDoctorByTime(List<Doctor> doctors, String amOrPm) {
-        String period = amOrPm == null ? "" : amOrPm.trim().toUpperCase(Locale.ROOT);
-        if (!period.equals("AM") && !period.equals("PM")) {
-            throw new IllegalArgumentException("amOrPm must be either AM or PM");
+    private List<Doctor> filterDoctorByTime(List<Doctor> doctors, String timeFilter) {
+        String period = timeFilter == null ? "" : timeFilter.trim().toUpperCase(Locale.ROOT);
+        if (period.equals("AM") || period.equals("PM")) {
+            LocalTime periodStart = period.equals("AM") ? LocalTime.MIN : LocalTime.NOON;
+            LocalTime periodEnd = period.equals("AM") ? LocalTime.NOON : LocalTime.MAX;
+
+            return doctors.stream()
+                    .filter(doctor -> doctor.getAvailableTimes() != null
+                            && doctor.getAvailableTimes().stream()
+                                    .anyMatch(slot -> overlapsPeriod(slot, periodStart, periodEnd)))
+                    .collect(Collectors.toList());
         }
 
-        LocalTime periodStart = period.equals("AM") ? LocalTime.MIN : LocalTime.NOON;
-        LocalTime periodEnd = period.equals("AM") ? LocalTime.NOON : LocalTime.MAX;
-
+        LocalTime[] requestedTime = parseTimeSlot(period);
         return doctors.stream()
                 .filter(doctor -> doctor.getAvailableTimes() != null
                         && doctor.getAvailableTimes().stream()
-                                .anyMatch(slot -> overlapsPeriod(slot, periodStart, periodEnd)))
+                                .anyMatch(slot -> matchesTimeSlot(slot, requestedTime)))
                 .collect(Collectors.toList());
     }
 
     private boolean overlapsPeriod(String slot, LocalTime periodStart, LocalTime periodEnd) {
+        LocalTime[] slotRange = parseTimeSlot(slot);
+        return slotRange[0].isBefore(periodEnd) && slotRange[1].isAfter(periodStart);
+    }
+
+    private boolean matchesTimeSlot(String slot, LocalTime[] requestedTime) {
+        LocalTime[] slotRange = parseTimeSlot(slot);
+        return slotRange[0].equals(requestedTime[0]) && slotRange[1].equals(requestedTime[1]);
+    }
+
+    private LocalTime[] parseTimeSlot(String slot) {
         if (slot == null) {
             throw new IllegalArgumentException("Doctor availability slot must not be null");
         }
@@ -276,8 +291,7 @@ public class DoctorService {
         if (!end.isAfter(start)) {
             throw new IllegalArgumentException("Availability slot end must be after its start: " + slot);
         }
-
-        return start.isBefore(periodEnd) && end.isAfter(periodStart);
+        return new LocalTime[] { start, end };
     }
    
 }

@@ -79,7 +79,7 @@ public class PatientController {
         return service.validatePatientLogin(login);
     }
 
-    @GetMapping("/{id}/{token}")
+    @GetMapping({ "/{id}/{token}", "/{id}/patient/{token}" })
     public ResponseEntity<Map<String, Object>> getPatientAppointments(
             @PathVariable("id") Long id,
             @PathVariable("token") String token) {
@@ -89,6 +89,18 @@ public class PatientController {
         }
 
         return patientService.getPatientAppointment(id, token);
+    }
+
+    @GetMapping("/{id}/doctor/{token}")
+    public ResponseEntity<Map<String, Object>> getPatientAppointmentsForDoctor(
+            @PathVariable("id") Long id,
+            @PathVariable("token") String token) {
+        ResponseEntity<Map<String, String>> tokenValidation = service.validateToken(token, "doctor");
+        if (!tokenValidation.getStatusCode().is2xxSuccessful()) {
+            return tokenValidationError(tokenValidation);
+        }
+
+        return patientService.getPatientAppointmentsForDoctor(id, token);
     }
 
     @GetMapping("/filter/{condition}/{name}/{token}")
