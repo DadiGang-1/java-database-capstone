@@ -24,14 +24,13 @@ public class DashboardController {
 //    - Inject the common `Service` class, which provides the token validation logic used to authorize access to dashboards.
     @GetMapping("/adminDashboard/{token}")
     public String adminDashboard(@PathVariable String token) {
-        if (service.validateToken(token, "admin").isEmpty()) {
+        if (service.validateToken(token, "admin").getStatusCode().is2xxSuccessful()) {
             // Token is valid, forward to admin dashboard view
             return "admin/adminDashboard"; // Uncomment this line to return the view name
         } else {
             // Token is invalid, redirect to root URL
             return "redirect:/"; // Uncomment this line to redirect
         }
-        return "redirect:/"; // Default redirect to root URL
     }
 // 3. Define the `adminDashboard` Method:
 //    - Handles HTTP GET requests to `/adminDashboard/{token}`.
@@ -42,14 +41,13 @@ public class DashboardController {
 
     @GetMapping("/doctorDashboard/{token}")
     public String doctorDashboard(@PathVariable String token) {
-        if (service.validateToken(token, "doctor").isEmpty()) {
+        if (service.validateToken(token, "doctor").getStatusCode().is2xxSuccessful()) {
             // Token is valid, forward to doctor dashboard view
             return "doctor/doctorDashboard"; // Uncomment this line to return the view name
         } else {
             // Token is invalid, redirect to root URL
             return "redirect:/"; // Uncomment this line to redirect
         }
-        return "redirect:/"; // Default redirect to root URL
     }
 // 4. Define the `doctorDashboard` Method:
 //    - Handles HTTP GET requests to `/doctorDashboard/{token}`.

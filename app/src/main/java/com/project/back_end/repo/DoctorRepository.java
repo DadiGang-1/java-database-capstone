@@ -13,6 +13,7 @@ import com.project.back_end.models.Doctor;
 public interface DoctorRepository extends JpaRepository<Doctor, Long>{
 
    Doctor findByEmail(String email);
+   boolean existsByEmail(String email);
 
    @Query("SELECT d FROM Doctor d WHERE d.name LIKE CONCAT('%', :name, '%')")
    List<Doctor> findByNameLike(@Param("name") String name);

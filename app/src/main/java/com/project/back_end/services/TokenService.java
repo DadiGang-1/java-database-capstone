@@ -1,6 +1,8 @@
 package com.project.back_end.services;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Date;
+import java.util.Locale;
 
 import javax.crypto.SecretKey;
 
@@ -33,7 +35,7 @@ public class TokenService {
         this.jwtSecret = jwtSecret;
     }
 
-    public String extractEmail(String token) {
+    public String extractIdentifier(String token) {
         String jwt = normalizeToken(token);
         return Jwts.parser()
                 .verifyWith(getSigningKey())
@@ -48,23 +50,40 @@ public class TokenService {
             return false;
         }
 
-        final String email;
+        String normalizedRole = role.trim().toLowerCase(Locale.ROOT);
+        final String identifier;
         try {
-            email = extractEmail(token);
+            identifier = extractIdentifier(token);
         } catch (JwtException | IllegalArgumentException exception) {
             return false;
         }
 
-        if (email == null || email.isBlank()) {
+        if (identifier == null || identifier.isBlank()) {
             return false;
         }
 
-        return switch (role) {
-            case "admin" -> adminRepository.findByUsername(email) != null;
-            case "doctor" -> doctorRepository.findByEmail(email) != null;
-            case "patient" -> patientRepository.findByEmail(email) != null;
+        return switch (normalizedRole) {
+            case "admin" -> adminRepository.findByUsername(identifier) != null;
+            case "doctor" -> doctorRepository.findByEmail(identifier) != null;
+            case "patient" -> patientRepository.findByEmail(identifier) != null;
             default -> false;
         };
+    }
+
+    public String generateToken(String identifier) {
+        if (identifier == null || identifier.isBlank()) {
+            throw new IllegalArgumentException("Identifier must not be blank");
+        }
+
+        Date issuedAt = new Date();
+        Date expiration = new Date(issuedAt.getTime() + 7L * 24 * 60 * 60 * 1000);
+
+        return Jwts.builder()
+                .subject(identifier)
+                .issuedAt(issuedAt)
+                .expiration(expiration)
+                .signWith(getSigningKey())
+                .compact();
     }
 
     private SecretKey getSigningKey() {

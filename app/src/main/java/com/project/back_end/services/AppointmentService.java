@@ -12,7 +12,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.project.back_end.DTO.AppointmentDTO;
@@ -23,7 +22,7 @@ import com.project.back_end.repo.AppointmentRepository;
 import com.project.back_end.repo.DoctorRepository;
 import com.project.back_end.repo.PatientRepository;
 
-@Service
+@org.springframework.stereotype.Service
 public class AppointmentService {
 
     private static final Logger logger = LoggerFactory.getLogger(AppointmentService.class);
@@ -100,7 +99,7 @@ public class AppointmentService {
                 return error(HttpStatus.NOT_FOUND, "Doctor not found");
             }
 
-            if (service.validateAppointment(doctor.get(), appointment.getAppointmentTime()) != 1) {
+            if (service.validateAppointment(appointment) != 1) {
                 return error(HttpStatus.BAD_REQUEST, "Appointment time is not available");
             }
 
@@ -126,7 +125,7 @@ public class AppointmentService {
                 return error(HttpStatus.NOT_FOUND, "Appointment not found");
             }
 
-            String email = tokenService.extractEmail(token);
+            String email = tokenService.extractIdentifier(token);
             Patient patient = patientRepository.findByEmail(email);
             if (patient == null
                     || !Objects.equals(appointment.get().getPatient().getId(), patient.getId())) {
@@ -152,7 +151,7 @@ public class AppointmentService {
                 return Map.of("error", "Invalid or expired doctor token");
             }
 
-            Doctor doctor = doctorRepository.findByEmail(tokenService.extractEmail(token));
+            Doctor doctor = doctorRepository.findByEmail(tokenService.extractIdentifier(token));
             if (doctor == null) {
                 return Map.of("error", "Doctor not found");
             }
